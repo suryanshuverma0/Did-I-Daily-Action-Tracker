@@ -1,10 +1,10 @@
-# Yep, Did It: Play Store listing (copy and paste)
+# NoDoubt: Play Store listing (copy and paste)
 
-## App name (max 30 chars, 25 used)
+## App name (max 30 chars, 23 used)
 ```
-Yep, Did It: Did I Lock It?
+NoDoubt: Did I Lock It?
 ```
-"Yep, Did It" answers the exact worry people have ("Did I…?" "Yep!"), so it is easy to remember and recommend. "Did I lock it" is the phrase people actually type into the Play Store search.
+"NoDoubt" says exactly what the app gives you: no more doubt about whether you did it. "Did I lock it" is the phrase people actually type into the Play Store search, so it stays in the title.
 
 ## Short description (max 80 chars, 78 used)
 ```
@@ -15,7 +15,7 @@ Did I lock the door? Stove off? Pill taken? Tap once and stop second-guessing.
 ```
 Did I lock the door? Did I turn off the stove? Did I already take my pill?
 
-If you've ever walked back home just to check, or lain awake wondering, this app is for you. One glance and you know: yep, you did it.
+If you've ever walked back home just to check, or lain awake wondering, this app is for you. One glance and you know: no doubt, you did it.
 
 HOW IT WORKS
 • Tap a card the moment you do it, like "Locked the door".
@@ -45,7 +45,7 @@ This app is a simple memory aid and log for everyday tasks. It is not a medical 
 
 Questions or ideas? Write to us from Settings → Send feedback. We read every message.
 
-Did I lock it? Yep, you did.
+Did I lock it? No doubt, you did.
 ```
 
 ## Category and tags

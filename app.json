@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "Yep, Did It",
+    "name": "NoDoubt",
     "slug": "yep-did-it",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "yepdidit",
+    "scheme": "nodoubt",
     "userInterfaceStyle": "automatic",
     "platforms": [
       "android",
@@ -14,10 +14,10 @@
     "description": "Did I lock the door? Turn off the stove? Take my pill? Tap once when you do it and check anytime.",
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.suryanshu.yepdidit"
+      "bundleIdentifier": "com.suryanshu.nodoubt"
     },
     "android": {
-      "package": "com.suryanshu.yepdidit",
+      "package": "com.suryanshu.nodoubt",
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "monochromeImage": "./assets/images/adaptive-monochrome.png",

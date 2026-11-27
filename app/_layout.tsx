@@ -18,7 +18,7 @@ setupNotifications();
 export const unstable_settings = { anchor: '(tabs)' };
 
 function emailReport(text: string) {
-  const url = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('Yep, Did It crash report')}&body=${encodeURIComponent(text)}`;
+  const url = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('NoDoubt crash report')}&body=${encodeURIComponent(text)}`;
   Linking.openURL(url).catch(() => {});
 }
 

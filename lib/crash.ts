@@ -8,7 +8,7 @@ import { Alert, Linking } from 'react-native';
  *  - On next launch: if a crash was saved, show it once.
  * AsyncStorage is required lazily so a problem there can't break the reporter itself.
  */
-const KEY = 'yepdidit:lastCrash';
+const KEY = 'nodoubt:lastCrash';
 const SUPPORT_EMAIL = 'suryanshuverma42@gmail.com';
 
 type Report = { at: string; message: string; stack: string };
@@ -30,7 +30,7 @@ function storage(): {
 
 function emailReport(r: Report) {
   const body = `${r.at}\n${r.message}\n\n${r.stack}`;
-  const url = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('Yep, Did It crash report')}&body=${encodeURIComponent(body)}`;
+  const url = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('NoDoubt crash report')}&body=${encodeURIComponent(body)}`;
   Linking.openURL(url).catch(() => {});
 }
 
@@ -52,7 +52,7 @@ if (EU) {
     showing = true;
     try {
       Alert.alert(
-        'Yep, Did It hit an error',
+        'NoDoubt hit an error',
         `${report.message}\n\n${report.stack.slice(0, 600)}`,
         [
           { text: 'Email details', onPress: () => emailReport(report) },
