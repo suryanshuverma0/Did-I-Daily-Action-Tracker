@@ -6,14 +6,14 @@ NoDoubt: Did I Lock It?
 ```
 "NoDoubt" says exactly what the app gives you: no more doubt about whether you did it. "Did I lock it" is the phrase people actually type into the Play Store search, so it stays in the title.
 
-## Short description (max 80 chars, 78 used)
+## Short description (max 80 chars, 79 used)
 ```
-Did I lock the door? Stove off? Pill taken? Tap once and stop second-guessing.
+Did I lock the door? Stove off? Fed the cat? Tap once and stop second-guessing.
 ```
 
 ## Full description (max 4000 chars)
 ```
-Did I lock the door? Did I turn off the stove? Did I already take my pill?
+Did I lock the door? Did I turn off the stove? Did I feed the cat?
 
 If you've ever walked back home just to check, or lain awake wondering, this app is for you. One glance and you know: no doubt, you did it.
 
@@ -36,12 +36,12 @@ WHY PEOPLE LOVE IT
 PERFECT FOR
 • Locking the front door, the car or the garage
 • Turning off the stove, the oven or the iron
-• Taking your medicine or vitamins
+• Packing your keys, wallet and phone
 • Feeding the dog or cat
 • Closing windows, unplugging appliances, watering plants
 • Anything you tend to double-check
 
-This app is a simple memory aid and log for everyday tasks. It is not a medical device.
+This app is a simple memory aid and log for everyday tasks.
 
 Questions or ideas? Write to us from Settings → Send feedback. We read every message.
 

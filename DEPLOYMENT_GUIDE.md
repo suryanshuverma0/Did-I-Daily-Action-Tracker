@@ -386,7 +386,9 @@ This app keeps all user-entered data **only on the phone**. Only the **AdMob SDK
 **My app doesn't provide any financial features** → Save
 
 ### j) Health apps (if this task appears)
-The app has a "Took my medicine" example and reminders, so tick **Medication and treatment management** → Save. This is just a declaration; your privacy policy already covers it.
+Tick **My app does not have any health features** → Next → Save.
+
+> ⚠️ Do **not** tick "Medication and treatment management" (or any Medical category). Those categories can only be published from an **organization** account; on a personal account Google rejects the app under "Play Console Requirements" (this happened to NoDoubt on 27 Nov 2026). NoDoubt is a general checklist / memory aid, not a medication manager.
 
 ### k) Advertising ID
 1. "Does your app use advertising ID?" → **Yes**
