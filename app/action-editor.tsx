@@ -20,10 +20,12 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ACTION_COLORS, ACTION_ICONS, Radius, usePalette, type ActionIcon } from '@/constants/theme';
 import { maybeShowInterstitial } from '@/lib/ads';
 import {
+  canRingExactly,
   cancelReminder,
   ensureNotificationPermission,
   notificationsAvailable,
   notificationsError,
+  requestExactAlarms,
   syncReminder,
 } from '@/lib/notifications';
 import { newId, useStore, type Action } from '@/lib/store';
@@ -69,6 +71,16 @@ export default function ActionEditor() {
           ],
         );
         return;
+      }
+      if (!(await canRingExactly())) {
+        Alert.alert(
+          'Ring on the exact minute?',
+          'Allow "Alarms & reminders" for NoDoubt on the next screen so your reminders ring exactly on time.',
+          [
+            { text: 'Not now', style: 'cancel' },
+            { text: 'Allow', onPress: () => requestExactAlarms() },
+          ],
+        );
       }
     }
     setReminder((r) => ({ ...r, enabled }));
