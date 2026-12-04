@@ -54,6 +54,43 @@ export async function ensureNotificationPermission(): Promise<boolean> {
   return next.granted;
 }
 
+/**
+ * Android 12+ can delay reminders by several minutes (and OEMs like Xiaomi or Samsung even longer)
+ * unless the app may use exact alarms ("Alarms & reminders" in system settings).
+ * The exact-alarm API shape is typed locally so a missing native method never crashes the app.
+ */
+type ExactAlarmApi = {
+  getExactAlarmPermissionsAsync?: () => Promise<{ canScheduleExactAlarms: boolean }>;
+  requestExactAlarmPermissionsAsync?: () => Promise<{ canScheduleExactAlarms: boolean }>;
+};
+
+/** True when reminders can ring on the exact minute (always true off Android). */
+export async function canRingExactly(): Promise<boolean> {
+  if (!N || Platform.OS !== 'android') return true;
+  const api = N as unknown as ExactAlarmApi;
+  if (!api.getExactAlarmPermissionsAsync) return true;
+  try {
+    const res = await api.getExactAlarmPermissionsAsync();
+    return !!res.canScheduleExactAlarms;
+  } catch {
+    return true;
+  }
+}
+
+/** Opens the "Alarms & reminders" screen for NoDoubt. Returns true once exact alarms are allowed. */
+export async function requestExactAlarms(): Promise<boolean> {
+  if (!N || Platform.OS !== 'android') return true;
+  const api = N as unknown as ExactAlarmApi;
+  if (!api.requestExactAlarmPermissionsAsync) return false;
+  try {
+    const res = await api.requestExactAlarmPermissionsAsync();
+    return !!res.canScheduleExactAlarms;
+  } catch (e) {
+    console.warn('[notifications] exact alarm request failed', e);
+    return false;
+  }
+}
+
 export async function cancelReminder(notificationId?: string) {
   if (!N || !notificationId) return;
   await N.cancelScheduledNotificationAsync(notificationId).catch(() => {});
@@ -67,16 +104,36 @@ export async function syncReminder(action: Action): Promise<string | undefined> 
   if (!N) return undefined;
   await cancelReminder(action.notificationId);
   if (!action.reminder.enabled) return undefined;
+  // With exact alarms allowed, deliver through AlarmManager.setAlarmClock so OEM battery savers
+  // can't push the reminder back; otherwise fall back to the normal (possibly late) delivery.
+  const exact = await canRingExactly();
+  const trigger = {
+    type: N.SchedulableTriggerInputTypes.DAILY,
+    hour: action.reminder.hour,
+    minute: action.reminder.minute,
+    channelId: CHANNEL_ID,
+    delivery: exact ? 'alarmClock' : 'bestEffort',
+  } as NotificationsModule.DailyTriggerInput;
   return N.scheduleNotificationAsync({
     content: {
-      title: `Did you check: ${action.title}?`,
-      body: 'Done it? Tap to check it off.',
+      title: action.title,
+      body: 'Daily reminder: have you done it? Tap to check it off in NoDoubt.',
     },
-    trigger: {
-      type: N.SchedulableTriggerInputTypes.DAILY,
-      hour: action.reminder.hour,
-      minute: action.reminder.minute,
-      channelId: CHANNEL_ID,
-    },
+    trigger,
   });
+}
+
+/** Reschedules every enabled reminder, e.g. after exact alarms were just allowed. */
+export async function resyncReminders(
+  actions: Action[],
+  save: (action: Action) => void,
+): Promise<void> {
+  for (const action of actions) {
+    if (!action.reminder.enabled) continue;
+    try {
+      save({ ...action, notificationId: await syncReminder(action) });
+    } catch (e) {
+      console.warn('Reminder scheduling failed', e);
+    }
+  }
 }
