@@ -1,8 +1,8 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
-import { Animated, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Animated, AppState, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ActionCard } from '@/components/ActionCard';
@@ -10,6 +10,7 @@ import { AdBanner } from '@/components/AdBanner';
 import { APP_NAME } from '@/constants/config';
 import { Radius, usePalette } from '@/constants/theme';
 import { useNow } from '@/hooks/use-now';
+import { canRingExactly, requestExactAlarms, resyncReminders } from '@/lib/notifications';
 import { useStore, type Action } from '@/lib/store';
 import { formatLongDate, isToday } from '@/lib/time';
 
@@ -17,11 +18,33 @@ type Toast = { logId: string; title: string; visible: boolean };
 
 export default function TodayScreen() {
   const p = usePalette();
-  const { actions, lastLog, logAction, removeLog } = useStore();
+  const { actions, lastLog, logAction, removeLog, saveAction } = useStore();
   const now = useNow();
   const [toast, setToast] = useState<Toast | null>(null);
   const [toastAnim] = useState(() => new Animated.Value(0));
   const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [mayRingLate, setMayRingLate] = useState(false);
+  const hasReminders = actions.some((a) => a.reminder.enabled);
+
+  // Re-check whenever the app comes back, since the user may have changed "Alarms & reminders".
+  const checkExact = useCallback(async () => {
+    setMayRingLate(hasReminders && !(await canRingExactly()));
+  }, [hasReminders]);
+
+  useEffect(() => {
+    checkExact();
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') checkExact();
+    });
+    return () => sub.remove();
+  }, [checkExact]);
+
+  const fixExactAlarms = async () => {
+    if (await requestExactAlarms()) {
+      setMayRingLate(false);
+      await resyncReminders(actions, saveAction);
+    }
+  };
 
   const doneCount = actions.filter((a) => {
     const l = lastLog[a.id];
@@ -84,6 +107,22 @@ export default function TodayScreen() {
   return (
     <SafeAreaView style={[styles.flex, { backgroundColor: p.bg }]} edges={['top']}>
       <View style={styles.flex}>
+        {mayRingLate && (
+          <Pressable
+            onPress={fixExactAlarms}
+            accessibilityRole="button"
+            style={({ pressed }) => [
+              styles.banner,
+              { backgroundColor: p.surface, borderColor: p.border, opacity: pressed ? 0.85 : 1 },
+            ]}
+          >
+            <MaterialCommunityIcons name="alarm" size={20} color={p.primary} />
+            <Text style={[styles.bannerText, { color: p.text }]}>
+              Reminders may ring late. Tap to let them ring on the exact minute.
+            </Text>
+            <MaterialCommunityIcons name="chevron-right" size={20} color={p.textMuted} />
+          </Pressable>
+        )}
         <FlatList
           data={actions}
           keyExtractor={(a) => a.id}
@@ -161,6 +200,18 @@ const styles = StyleSheet.create({
   summary: { fontSize: 15, fontWeight: '600', marginTop: 4 },
   addBtn: { width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center' },
   hint: { textAlign: 'center', fontSize: 13, marginTop: 8 },
+  banner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    marginHorizontal: 18,
+    marginTop: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    borderRadius: Radius.md,
+    borderWidth: 1,
+  },
+  bannerText: { flex: 1, fontSize: 14, fontWeight: '600', lineHeight: 19 },
   empty: { alignItems: 'center', padding: 28, borderRadius: Radius.lg, borderWidth: 1 },
   emptyTitle: { fontSize: 19, fontWeight: '700', marginTop: 12 },
   emptyText: { fontSize: 15, textAlign: 'center', lineHeight: 22, marginTop: 8 },
